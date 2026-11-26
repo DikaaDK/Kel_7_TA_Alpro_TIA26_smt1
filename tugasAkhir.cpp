@@ -1,205 +1,193 @@
-
 #include <iostream>
 #include <string>
 #include <iomanip>
 
 using namespace std;
 
-struct ItemNota
+const int BATAS_RIWAYAT = 100;
+const int JUMLAH_STAN = 3;
+
+
+// INI DEKLARASI TIPE DATA
+struct CatatanItem
 {
-    int noStan;
+    int nomorStan;
     string namaItem;
-    long long harga;
-    int qty;
-    long long subtotal;
+    long long hargaSatuan;
+    int jumlahBeli;
+    long long totalHargaItem;
 };
 
-struct Stan
+struct DataStan
 {
-    int noStan;
+    int nomorStan;
     string namaStan;
-    long long totalOmzet;
+    long long totalPemasukan;
     int totalItemTerjual;
 };
 
-void inisialisasiStan(Stan *daftarStan, int jumlahStan);
-void inputNotaKertas(Stan *daftarStan, int jumlahStan, ItemNota *&riwayatNota, int &jumlahCatatan, long long rekapStan[][2]);
-void lihatRiwayatNota(ItemNota *riwayatNota, int jumlahCatatan);
-void laporanOmzetStan(Stan *daftarStan, int jumlahStan, long long rekapStan[][2]);
-long long hitungTotalRekursif(Stan *daftarStan, int n);
+// DEKLARASI FUNGSI YYY
+void isiDataAwalStan(DataStan daftarStan[]);
+void catatNotaBaru(DataStan daftarStan[], CatatanItem daftarRiwayat[], int &banyakCatatan);
+void tampilkanSemuaRiwayat(CatatanItem daftarRiwayat[], int banyakCatatan);
+void tampilkanLaporanPemasukan(DataStan daftarStan[]);
 
+// MAIN PROGRAM BOSS
 int main()
 {
-    int jumlahStan = 3;
+    // Deklarasi Variabel sama Array
+    DataStan daftarStan[JUMLAH_STAN];
+    CatatanItem daftarRiwayat[BATAS_RIWAYAT];
+    int banyakCatatan = 0;
 
-    Stan *daftarStan = new Stan[jumlahStan];
-    ItemNota *riwayatNota = nullptr;
-    int jumlahCatatan = 0;
+    isiDataAwalStan(daftarStan);
 
-    long long rekapStan[3][2] = {0};
-
-    inisialisasiStan(daftarStan, jumlahStan);
-
-    int pilihan;
+    int pilihanMenu;
 
     do
     {
-        cout << "     SISTEM KASIR TERPUSAT KANTIN UM (INPUT NOTA)     \n";
+        cout << "\nSISTEM KASIR TERPUSAT KANTIN UM\n";
         cout << "1. Input Transaksi dari Nota Kertas\n";
         cout << "2. Lihat Semua Riwayat Item Nota Masuk\n";
         cout << "3. Laporan Omzet Stan\n";
         cout << "4. Keluar Program\n";
         cout << "Pilih menu (1-4): ";
-        cin >> pilihan;
+        cin >> pilihanMenu;
 
-        switch (pilihan)
+        switch (pilihanMenu)
         {
         case 1:
-            inputNotaKertas(daftarStan, jumlahStan, riwayatNota, jumlahCatatan, rekapStan);
+            catatNotaBaru(daftarStan, daftarRiwayat, banyakCatatan);
             break;
-
         case 2:
-            lihatRiwayatNota(riwayatNota, jumlahCatatan);
+            tampilkanSemuaRiwayat(daftarRiwayat, banyakCatatan);
             break;
-
         case 3:
-            laporanOmzetStan(daftarStan, jumlahStan, rekapStan);
+            tampilkanLaporanPemasukan(daftarStan);
             break;
-
         case 4:
-            cout << "Menutup sistem dan membersihkan memori...\n";
+            cout << "Menutup sistem kasir...\n";
             break;
-
         default:
-            cout << "[!] Pilihan tidak valid.\n";
+            cout << "Pilihan tidak valid.\n";
         }
 
-    } while (pilihan != 4);
-
-    delete[] daftarStan;
-    delete[] riwayatNota;
+    } while (pilihanMenu != 4);
 
     return 0;
 }
 
-void inisialisasiStan(Stan *daftarStan, int jumlahStan)
+void isiDataAwalStan(DataStan daftarStan[])
 {
     daftarStan[0] = {1, "Stan 1 - Geprek & Lalapan", 0, 0};
     daftarStan[1] = {2, "Stan 2 - Bakso & Mie Ayam", 0, 0};
     daftarStan[2] = {3, "Stan 3 - Aneka Minuman", 0, 0};
 }
 
-void inputNotaKertas(Stan *daftarStan, int jumlahStan, ItemNota *&riwayatNota, int &jumlahCatatan, long long rekapStan[][2])
+void catatNotaBaru(DataStan daftarStan[], CatatanItem daftarRiwayat[], int &banyakCatatan)
 {
-    int noStan;
-    char tambahItem;
-    long long totalNotaIni = 0, uangBayar;
+    int nomorStanDipilih;
+    char jawabanTambah;
+    long long totalBelanjaNota = 0;
+    long long uangTunai;
 
-    cout << "INPUT DATA NOTA KERTAS\n";
+    cout << "\nINPUT DATA NOTA KERTAS\n";
     cout << "Daftar Stan Terdaftar:\n";
 
-    for (int i = 0; i < jumlahStan; i++)
+    for (int urutan = 0; urutan < JUMLAH_STAN; urutan++)
     {
-        Stan *ptr = (daftarStan + i);
-        cout << "[" << ptr->noStan << "] " << ptr->namaStan << "\n";
+        cout << "[" << daftarStan[urutan].nomorStan << "] " << daftarStan[urutan].namaStan << "\n";
     }
 
-    cout << "Masukkan Nomor Stan Nota (1-" << jumlahStan << ") : ";
-    cin >> noStan;
+    cout << "Masukkan Nomor Stan Nota (1-" << JUMLAH_STAN << ") : ";
+    cin >> nomorStanDipilih;
 
-    if (noStan < 1 || noStan > jumlahStan)
+    if (nomorStanDipilih < 1 || nomorStanDipilih > JUMLAH_STAN)
     {
-        cout << "[!] Nomor stan tidak terdaftar!\n";
+        cout << "Nomor stan tidak terdaftar!\n";
         return;
     }
 
-    int idxStan = noStan - 1;
-
-    cout << "Mencatat nota untuk: " << daftarStan[idxStan].namaStan << "\n";
+    int posisiStan = nomorStanDipilih - 1;
+    cout << "Mencatat nota untuk: " << daftarStan[posisiStan].namaStan << "\n";
 
     do
     {
-        string namaItem;
-        long long harga;
-        int qty;
+        if (banyakCatatan >= BATAS_RIWAYAT)
+        {
+            cout << "[!] Kapasitas penyimpanan riwayat sudah penuh!\n";
+            break;
+        }
 
-        cout << "Masukkan Data Baris Nota:\n";
+        string namaItem;
+        long long hargaSatuan;
+        int jumlahBeli;
+
+        cout << "\nMasukkan Data Baris Nota:\n";
         cout << "Nama Item         : ";
         cin.ignore();
         getline(cin, namaItem);
 
         cout << "Harga Satuan (Rp) : ";
-        cin >> harga;
+        cin >> hargaSatuan;
 
-        cout << "Jumlah Beli (Qty) : ";
-        cin >> qty;
+        cout << "Jumlah Beli       : ";
+        cin >> jumlahBeli;
 
-        if (harga <= 0 || qty <= 0)
+        if (hargaSatuan <= 0 || jumlahBeli <= 0)
         {
-            cout << "[!] Harga dan jumlah harus lebih dari 0.\n";
+            cout << "Harga dan jumlah harus lebih dari 0.\n";
         }
         else
         {
-            long long subtotal = harga * qty;
+            long long totalHargaItem = hargaSatuan * jumlahBeli;
+            daftarStan[posisiStan].totalPemasukan += totalHargaItem;
+            daftarStan[posisiStan].totalItemTerjual += jumlahBeli;
+            totalBelanjaNota += totalHargaItem;
 
-            daftarStan[idxStan].totalOmzet += subtotal;
-            daftarStan[idxStan].totalItemTerjual += qty;
-            rekapStan[idxStan][0] += qty;
-            rekapStan[idxStan][1] += subtotal;
-            totalNotaIni += subtotal;
+            daftarRiwayat[banyakCatatan].nomorStan = nomorStanDipilih;
+            daftarRiwayat[banyakCatatan].namaItem = namaItem;
+            daftarRiwayat[banyakCatatan].hargaSatuan = hargaSatuan;
+            daftarRiwayat[banyakCatatan].jumlahBeli = jumlahBeli;
+            daftarRiwayat[banyakCatatan].totalHargaItem = totalHargaItem;
 
-            ItemNota *temp = new ItemNota[jumlahCatatan + 1];
+            banyakCatatan++;
 
-            for (int i = 0; i < jumlahCatatan; i++)
-            {
-                temp[i] = riwayatNota[i];
-            }
-
-            temp[jumlahCatatan].noStan = noStan;
-            temp[jumlahCatatan].namaItem = namaItem;
-            temp[jumlahCatatan].harga = harga;
-            temp[jumlahCatatan].qty = qty;
-            temp[jumlahCatatan].subtotal = subtotal;
-
-            delete[] riwayatNota;
-            riwayatNota = temp;
-            jumlahCatatan++;
-
-            cout << "Tercatat: [Stan " << noStan << "] " << namaItem
-                 << " x" << qty << " = Rp " << subtotal << "\n";
+            cout << "Tercatat: [Stan " << nomorStanDipilih << "] " << namaItem
+                 << " x" << jumlahBeli << " = Rp " << totalHargaItem << "\n";
         }
 
         cout << "Masih ada item lain di nota kertas ini? (y/n): ";
-        cin >> tambahItem;
+        cin >> jawabanTambah;
 
-    } while (tambahItem == 'y' || tambahItem == 'Y');
+    } while (jawabanTambah == 'y' || jawabanTambah == 'Y');
 
-    if (totalNotaIni > 0)
+    if (totalBelanjaNota > 0)
     {
-        cout << "REKAP PEMBAYARAN NOTA (" << daftarStan[idxStan].namaStan << ")\n";
-        cout << "Total Tagihan : Rp " << totalNotaIni << "\n";
+        cout << "\nREKAP PEMBAYARAN NOTA (" << daftarStan[posisiStan].namaStan << ")\n";
+        cout << "Total Tagihan : Rp " << totalBelanjaNota << "\n";
 
         do
         {
             cout << "Uang Tunai    : Rp ";
-            cin >> uangBayar;
+            cin >> uangTunai;
 
-            if (uangBayar < totalNotaIni)
+            if (uangTunai < totalBelanjaNota)
             {
-                cout << "[!] Uang pembayaran kurang!\n";
+                cout << "Uang pembayaran kurang!\n";
             }
 
-        } while (uangBayar < totalNotaIni);
+        } while (uangTunai < totalBelanjaNota);
 
-        cout << "Kembalian     : Rp " << (uangBayar - totalNotaIni) << "\n";
+        cout << "Kembalian     : Rp " << (uangTunai - totalBelanjaNota) << "\n";
     }
 }
 
-void lihatRiwayatNota(ItemNota *riwayatNota, int jumlahCatatan)
+void tampilkanSemuaRiwayat(CatatanItem daftarRiwayat[], int banyakCatatan)
 {
-    cout << "RIWAYAT SELURUH ITEM NOTA MASUK\n";
+    cout << "\nRIWAYAT SELURUH ITEM NOTA MASUK\n";
 
-    if (jumlahCatatan == 0)
+    if (banyakCatatan == 0)
     {
         cout << "Belum ada data nota yang diinputkan.\n";
         return;
@@ -208,46 +196,38 @@ void lihatRiwayatNota(ItemNota *riwayatNota, int jumlahCatatan)
     cout << left << setw(5) << "No"
          << left << setw(9) << "Stan"
          << left << setw(28) << "Nama Item"
-         << right << setw(6) << "Qty"
+         << right << setw(8) << "Jumlah"
          << right << setw(18) << "Subtotal" << "\n";
 
-    for (int i = 0; i < jumlahCatatan; i++)
+    for (int urutan = 0; urutan < banyakCatatan; urutan++)
     {
-        cout << left << setw(5) << (i + 1)
-             << "Stan " << left << setw(4) << riwayatNota[i].noStan
-             << left << setw(28) << riwayatNota[i].namaItem
-             << right << setw(6) << riwayatNota[i].qty
-             << "   Rp " << right << setw(13) << riwayatNota[i].subtotal << "\n";
+        cout << left << setw(5) << (urutan + 1)
+             << "Stan " << left << setw(4) << daftarRiwayat[urutan].nomorStan
+             << left << setw(28) << daftarRiwayat[urutan].namaItem
+             << right << setw(8) << daftarRiwayat[urutan].jumlahBeli
+             << "   Rp " << right << setw(13) << daftarRiwayat[urutan].totalHargaItem << "\n";
     }
 }
 
-long long hitungTotalRekursif(Stan *daftarStan, int n)
+void tampilkanLaporanPemasukan(DataStan daftarStan[])
 {
-    if (n <= 0)
-    {
-        return 0;
-    }
+    long long totalSemuaKantin = 0;
 
-    return daftarStan[n - 1].totalOmzet + hitungTotalRekursif(daftarStan, n - 1);
-}
-
-void laporanOmzetStan(Stan *daftarStan, int jumlahStan, long long rekapStan[][2])
-{
-    long long grandTotal = hitungTotalRekursif(daftarStan, jumlahStan);
-
-    cout << "MATRIKS REKAPITULASI PER STAN\n";
-
+    cout << "\nLAPORAN PEMASUKAN PER STAN\n";
     cout << left << setw(30) << "Nama Stan"
          << right << setw(20) << "Total Item (pcs)"
-         << right << setw(20) << "Total Omzet (Rp)" << "\n";
+         << right << setw(20) << "Total Pemasukan (Rp)" << "\n";
 
-    for (int i = 0; i < jumlahStan; i++)
+    for (int urutan = 0; urutan < JUMLAH_STAN; urutan++)
     {
-        cout << left << setw(30) << daftarStan[i].namaStan
-             << right << setw(20) << rekapStan[i][0]
-             << right << setw(20) << rekapStan[i][1] << "\n";
+        cout << left << setw(30) << daftarStan[urutan].namaStan
+             << right << setw(20) << daftarStan[urutan].totalItemTerjual
+             << right << setw(20) << daftarStan[urutan].totalPemasukan << "\n";
+
+        totalSemuaKantin += daftarStan[urutan].totalPemasukan;
     }
 
+    cout << "----------------------------------------------------------------------\n";
     cout << left << setw(46) << "TOTAL KESELURUHAN PEMASUKAN KANTIN"
-         << "   Rp " << right << setw(10) << grandTotal << "\n";
+         << "   Rp " << right << setw(10) << totalSemuaKantin << "\n";
 }
