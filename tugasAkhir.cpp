@@ -79,9 +79,9 @@ int main()
 
 void isiDataAwalStan(DataStan daftarStan[])
 {
-    daftarStan[0] = {1, "Stan 1 - Geprek & Lalapan", 0, 0};
-    daftarStan[1] = {2, "Stan 2 - Bakso & Mie Ayam", 0, 0};
-    daftarStan[2] = {3, "Stan 3 - Aneka Minuman", 0, 0};
+    daftarStan[0] = {1, "Stan 1 - Mama UUT", 0, 0};
+    daftarStan[1] = {2, "Stan 2 - Bakso FIP", 0, 0};
+    daftarStan[2] = {3, "Stan 3 - NasiPad SEMERU", 0, 0};
 }
 
 void catatNotaBaru(DataStan daftarStan[], CatatanItem daftarRiwayat[], int &banyakCatatan)
