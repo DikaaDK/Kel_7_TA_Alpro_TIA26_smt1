@@ -66,7 +66,7 @@ int main()
             tampilkanLaporanPemasukan(daftarStan);
             break;
         case 4:
-            cout << "Menutup sistem kasir...\n";
+            cout << "Menutup sistem kasir\n";
             break;
         default:
             cout << "Pilihan tidak valid.\n";
