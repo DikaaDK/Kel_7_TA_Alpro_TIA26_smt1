@@ -81,7 +81,7 @@ void isiDataAwalStan(DataStan daftarStan[])
 {
     daftarStan[0] = {1, "Stan 1 - Mama UUT", 0, 0};
     daftarStan[1] = {2, "Stan 2 - Bakso FIP", 0, 0};
-    daftarStan[2] = {3, "Stan 3 - NasiPad SEMERU", 0, 0};
+    daftarStan[2] = {3, "Stan 3 - NasPad SEMERU", 0, 0};
 }
 
 void catatNotaBaru(DataStan daftarStan[], CatatanItem daftarRiwayat[], int &banyakCatatan)
@@ -216,18 +216,18 @@ void tampilkanLaporanPemasukan(DataStan daftarStan[])
     cout << "\nLAPORAN PEMASUKAN PER STAN\n";
     cout << left << setw(30) << "Nama Stan"
          << right << setw(20) << "Total Item (pcs)"
-         << right << setw(20) << "Total Pemasukan (Rp)" << "\n";
+         << right << setw(26) << "Total Pemasukan (Rp)" << "\n";
 
     for (int urutan = 0; urutan < JUMLAH_STAN; urutan++)
     {
         cout << left << setw(30) << daftarStan[urutan].namaStan
              << right << setw(20) << daftarStan[urutan].totalItemTerjual
-             << right << setw(20) << daftarStan[urutan].totalPemasukan << "\n";
+             << right << setw(26) << daftarStan[urutan].totalPemasukan << "\n";
 
         totalSemuaKantin += daftarStan[urutan].totalPemasukan;
     }
 
-    cout << "----------------------------------------------------------------------\n";
-    cout << left << setw(46) << "TOTAL KESELURUHAN PEMASUKAN KANTIN"
-         << "   Rp " << right << setw(10) << totalSemuaKantin << "\n";
+    cout << "----------------------------------------------------------------------------\n";
+    cout << left << setw(36) << "TOTAL KESELURUHAN PEMASUKAN KANTIN" << right << setw(22)
+         << "Rp" << right << setw(18) << totalSemuaKantin << "\n";
 }
